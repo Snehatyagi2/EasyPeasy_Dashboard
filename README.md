@@ -1,5 +1,7 @@
 # EduTrack
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Snehatyagi2/EasyPeasy_Dashboard)
+
 EduTrack is a Flask-based student attendance, performance, fee, and analytics dashboard with teacher and student/parent access.
 
 ## Local Setup
