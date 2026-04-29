@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0e17; --paper: #fffcf5; --cream: #f5f0e8;
+  --accent: #e8572a; --accent2: #2a7be8;
+  --success: #2eb872; --danger: #e8572a;
+  --muted: #6b6560; --border: #e2ddd5; --card: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ── Left panel ── */
+.left {
+  background: var(--ink);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 60px;
+  position: relative; overflow: hidden;
+}
+.left::before {
+  content: '';
+  position: absolute; width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,87,42,.18) 0%, transparent 70%);
+  right: -120px; top: -120px;
+}
+.left::after {
+  content: '';
+  position: absolute; width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(42,123,232,.12) 0%, transparent 70%);
+  left: -60px; bottom: -60px;
+}
+.brand { position: relative; z-index: 1; }
+.brand-logo { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800; color: white; letter-spacing: -1px; }
+.brand-logo span { color: var(--accent); }
+.brand-tag { color: rgba(255,255,255,.4); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
+.brand-desc { color: rgba(255,255,255,.6); font-size: 15px; margin-top: 40px; line-height: 1.7; max-width: 340px; }
+.feature-list { margin-top: 36px; display: flex; flex-direction: column; gap: 14px; }
+.feature { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,.7); font-size: 14px; }
+.feature-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* ── Right panel ── */
+.right {
+  background: var(--paper);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 60px 48px;
+}
+.login-box { width: 100%; max-width: 400px; }
+.login-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+.login-sub { color: var(--muted); font-size: 14px; margin-bottom: 36px; }
+
+/* Role tabs */
+.role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 28px; }
+.role-tab {
+  padding: 14px; text-align: center; cursor: pointer;
+  font-size: 14px; font-weight: 600; transition: all .2s;
+  background: var(--card); color: var(--muted); border: none;
+  font-family: 'DM Sans'; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.role-tab .tab-icon { font-size: 22px; }
+.role-tab.active.teacher { background: var(--ink); color: white; }
+.role-tab.active.student { background: var(--accent2); color: white; }
+.role-tab:first-child { border-right: 1px solid var(--border); }
+
+/* Forms */
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 8px; }
+.form-group input {
+  width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px;
+  font-size: 15px; background: var(--cream); color: var(--ink); font-family: 'DM Sans';
+  transition: all .2s;
+}
+.form-group input:focus { outline: none; border-color: var(--accent); background: white; box-shadow: 0 0 0 3px rgba(232,87,42,.08); }
+.form-group input.blue:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(42,123,232,.08); }
+
+.btn-login {
+  width: 100%; padding: 14px; border-radius: 12px; border: none;
+  font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Syne', sans-serif;
+  letter-spacing: .3px; transition: all .2s; margin-top: 8px;
+}
+.btn-login.teacher { background: var(--ink); color: white; }
+.btn-login.teacher:hover { background: #1e1c2e; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15,14,23,.25); }
+.btn-login.student { background: var(--accent2); color: white; }
+.btn-login.student:hover { background: #1a6ad4; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(42,123,232,.3); }
+.btn-login:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+.error-msg { background: #fde8e0; border: 1px solid #f5bfaa; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--danger); margin-top: 14px; display: none; }
+.error-msg.show { display: block; }
+
+.hint-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-top: 20px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.hint-box strong { color: var(--ink); }
+.hint-box code { background: white; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 12px; color: var(--accent2); }
+
+/* Spinner */
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 768px) {
+  body { grid-template-columns: 1fr; }
+  .left { display: none; }
+  .right { padding: 40px 24px; min-height: 100vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- Left Branding Panel -->
+<div class="left">
+  <div class="brand">
+    <div class="brand-logo">Edu<span>Track</span></div>
+    <div class="brand-tag">Student Intelligence System</div>
+    <div class="brand-desc">
+      A smart attendance and performance management system for modern classrooms.
+    </div>
+    <div class="feature-list">
+      <div class="feature"><div class="feature-dot"></div>Real-time attendance tracking</div>
+      <div class="feature"><div class="feature-dot"></div>AI-powered performance insights</div>
+      <div class="feature"><div class="feature-dot"></div>Fee management & overdue alerts</div>
+      <div class="feature"><div class="feature-dot"></div>Secure role-based access for students & parents</div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Login Panel -->
+<div class="right">
+  <div class="login-box">
+    <div class="login-title">Welcome back 👋</div>
+    <div class="login-sub">Sign in to continue to your dashboard</div>
+
+    <!-- Role Tabs -->
+    <div class="role-tabs">
+      <button class="role-tab teacher active" onclick="switchRole('teacher')">
+        <span class="tab-icon">🎓</span>
+        Teacher
+      </button>
+      <button class="role-tab student" onclick="switchRole('student')">
+        <span class="tab-icon">👤</span>
+        Student / Parent
+      </button>
+    </div>
+
+    <!-- Teacher Form -->
+    <div class="form-panel active" id="panel-teacher">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="t-username" placeholder="Enter your username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="t-password" placeholder="Enter your password" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <button class="btn-login teacher" id="btn-teacher" onclick="doLogin()">Sign in as Teacher</button>
+      <div class="hint-box" style="margin-top:16px">
+        <strong>Need access?</strong><br>
+        Ask your school administrator for your teacher account credentials.
+      </div>
+    </div>
+
+    <!-- Student / Parent Form -->
+    <div class="form-panel" id="panel-student">
+      <div class="form-group">
+        <label>Access Code</label>
+        <input type="text" id="s-code" placeholder="e.g.  EDU-A3F9B2" class="blue" autocomplete="off"
+               onkeydown="if(event.key==='Enter') doLogin()" oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <button class="btn-login student" id="btn-student" onclick="doLogin()">View My Dashboard</button>
+      <div class="hint-box">
+        <strong>How to get your code?</strong><br>
+        Your teacher will give you a unique access code for your account. Each student/parent gets their own code like <code>EDU-A3F9B2</code>.
+      </div>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<script>
+let currentRole = 'teacher';
+
+function switchRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.role-tab.${role}`).classList.add('active');
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${role}`).classList.add('active');
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+async function doLogin() {
+  const errEl = document.getElementById('error-msg');
+  errEl.classList.remove('show');
+
+  let payload = { role: currentRole };
+  let btnId;
+
+  if (currentRole === 'teacher') {
+    payload.username = document.getElementById('t-username').value.trim();
+    payload.password = document.getElementById('t-password').value;
+    btnId = 'btn-teacher';
+    if (!payload.username || !payload.password) {
+      showError('Please enter both username and password.');
+      return;
+    }
+  } else {
+    payload.access_code = document.getElementById('s-code').value.trim().toUpperCase();
+    btnId = 'btn-student';
+    if (!payload.access_code) {
+      showError('Please enter your access code.');
+      return;
+    }
+  }
+
+  const btn = document.getElementById(btnId);
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Signing in…`;
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      window.location.href = data.redirect;
+    } else {
+      showError(data.error || 'Login failed.');
+      btn.disabled = false;
+      btn.innerHTML = currentRole === 'teacher' ? 'Sign in as Teacher' : 'View My Dashboard';
+    }
+  } catch (e) {
+    showError('Network error. Please try again.');
+    btn.disabled = false;
+    btn.innerHTML = currentRole === 'teacher' ? 'Sign in as Teacher' : 'View My Dashboard';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+</script>
+</body>
+</html>

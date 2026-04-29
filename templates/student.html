@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard — EduTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #0f0e17; --paper: #fffcf5; --cream: #f5f0e8; --accent: #e8572a;
+  --accent2: #2a7be8; --gold: #d4a017; --success: #2eb872; --warn: #e8a52a;
+  --danger: #e8572a; --muted: #6b6560; --border: #e2ddd5; --card: #ffffff;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); }
+
+.topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+  background: var(--cream); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); transition: all .2s; }
+.back-btn:hover { background: var(--border); }
+
+.hero { background: var(--ink); color: white; padding: 40px 32px 48px; position: relative; overflow: hidden; }
+.hero::after { content:''; position:absolute; right:-60px; top:-60px; width:300px; height:300px;
+  border-radius:50%; background: rgba(232,87,42,.15); }
+.hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+.hero-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.student-avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 26px; color: white; flex-shrink: 0; }
+.hero-name { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+.hero-meta { color: rgba(255,255,255,.6); font-size: 14px; margin-top: 4px; }
+.hero-badges { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.hero-badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: white; }
+.hero-badge.risk { background: rgba(232,87,42,.3); border-color: rgba(232,87,42,.5); }
+.hero-badge.success { background: rgba(46,184,114,.3); border-color: rgba(46,184,114,.5); }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .2s; font-family: 'DM Sans'; }
+.btn-white { background: white; color: var(--ink); }
+.btn-white:hover { background: var(--cream); }
+.btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,.3); }
+.btn-outline:hover { background: rgba(255,255,255,.1); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+.btn-secondary { background: var(--cream); color: var(--ink); border: 1px solid var(--border); }
+.btn-danger { background: #fde8e0; color: var(--danger); }
+
+.content { max-width: 1200px; margin: 0 auto; padding: 32px; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-top: -28px; margin-bottom: 32px; position: relative; z-index: 10; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.kpi-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.card-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.chart-wrap { position: relative; height: 200px; }
+.chart-wrap-lg { position: relative; height: 240px; }
+
+/* Prediction Card */
+.predict-card { background: linear-gradient(135deg, var(--ink) 0%, #1a2a4a 100%); color: white; }
+.predict-value { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--accent); }
+.predict-label { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 4px; }
+.predict-stars { font-size: 24px; margin-top: 8px; }
+
+/* Streak Card */
+.streak-num { font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800; }
+.streak-type { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+/* Insights */
+.insight-row { display: flex; flex-direction: column; gap: 10px; }
+.insight { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 10px; background: var(--cream); border: 1px solid var(--border); }
+.insight-icon { font-size: 20px; flex-shrink: 0; }
+.insight-text { font-size: 13px; line-height: 1.5; }
+.insight-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+.insight.warn { background: #fef8ec; border-color: #f5d78e; }
+.insight.success { background: #edfaf4; border-color: #a8e6c6; }
+.insight.info { background: #eef4fd; border-color: #aecdf5; }
+.insight.danger { background: #fde8e0; border-color: #f5bfaa; }
+
+/* Timeline / Comments */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; gap: 16px; padding-bottom: 20px; position: relative; }
+.tl-item::before { content:''; position:absolute; left:15px; top:30px; bottom:0; width:2px; background: var(--border); }
+.tl-item:last-child::before { display: none; }
+.tl-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--cream); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; font-weight: 700;
+  font-family: 'Syne'; position: relative; z-index: 1; }
+.tl-dot.r5 { background: #d9f5e8; border-color: #2eb872; color: #2eb872; }
+.tl-dot.r4 { background: #edfaf4; border-color: #5cd494; color: #2eb872; }
+.tl-dot.r3 { background: #fef8ec; border-color: #d4a017; color: #d4a017; }
+.tl-dot.r2 { background: #fdf0e0; border-color: #e8a52a; color: #e8a52a; }
+.tl-dot.r1 { background: #fde8e0; border-color: #e8572a; color: #e8572a; }
+.tl-body { flex: 1; }
+.tl-date { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.tl-comment { font-size: 13px; line-height: 1.5; }
+.tl-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; margin-top: 4px; opacity: .5; }
+.tl-del:hover { opacity: 1; color: var(--danger); }
+
+/* Attendance Calendar */
+.att-month { margin-bottom: 20px; }
+.att-month-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+.att-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.att-dot { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; }
+.att-dot.present { background: #d9f5e8; color: var(--success); }
+.att-dot.absent { background: #fde8e0; color: var(--danger); }
+
+/* Fees */
+.fee-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0;
+  border-bottom: 1px solid var(--border); }
+.fee-row:last-child { border: none; }
+.fee-amount { font-family: 'Syne'; font-size: 18px; font-weight: 700; }
+.fee-date { font-size: 12px; color: var(--muted); }
+.fee-status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.fee-paid { background: #d9f5e8; color: var(--success); }
+.fee-pending { background: #fdf0e0; color: var(--warn); }
+.fee-overdue { background: #fde8e0; color: var(--danger); }
+
+/* Correlation bar */
+.corr-bar-wrap { margin-top: 12px; }
+.corr-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.corr-track { height: 8px; background: var(--cream); border-radius: 4px; position: relative; overflow: visible; }
+.corr-fill { height: 100%; border-radius: 4px; transition: width .8s ease; }
+
+/* Modal */
+.modal-overlay { position:fixed; inset:0; background:rgba(15,14,23,.5); z-index:200; display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--card); border-radius:var(--radius); padding:32px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.2); }
+.modal h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:24px; }
+.form-group { margin-bottom:18px; }
+.form-group label { display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:6px; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:14px; background:var(--cream); color:var(--ink); font-family:'DM Sans'; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent); background:white; }
+.form-group textarea { min-height:80px; resize:vertical; }
+.modal-actions { display:flex; gap:12px; justify-content:flex-end; margin-top:24px; padding-top:20px; border-top:1px solid var(--border); }
+.toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:white; padding:14px 22px; border-radius:12px; font-size:14px; font-weight:500; z-index:999; transform:translateY(80px); opacity:0; transition:all .3s; }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.success { border-left:4px solid var(--success); }
+.toast.error { border-left:4px solid var(--danger); }
+.empty-state { text-align:center; padding:30px; color:var(--muted); }
+.empty-state .emoji { font-size:32px; margin-bottom:8px; }
+
+@media(max-width:900px) { .grid-2,.grid-3 { grid-template-columns:1fr; } .kpi-row { grid-template-columns:1fr 1fr; } }
+@media(max-width:600px) { .kpi-row { grid-template-columns:1fr 1fr; } .hero { padding:24px 16px 40px; } .content { padding:16px; } .topbar { padding:12px 16px; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a href="/" class="back-btn" id="back-link">← Back</a>
+    <div id="readonly-banner" style="display:none;background:#eef4fd;border:1px solid #aecdf5;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;color:#2a7be8">👁 View Only</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div id="teacher-actions" style="display:flex;gap:10px">
+      <button class="btn btn-secondary btn-sm" onclick="openPerfModal()">📝 Log Performance</button>
+      <button class="btn btn-secondary btn-sm" onclick="openFeeModal()">💰 Add Fee</button>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="exportStudent()">⬇ Export CSV</button>
+    <button class="btn btn-secondary btn-sm" onclick="doLogout()">⎋ Logout</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div style="display:flex;gap:20px;align-items:center">
+        <div class="student-avatar-lg" id="hero-avatar"></div>
+        <div>
+          <div class="hero-name" id="hero-name">Loading...</div>
+          <div class="hero-meta" id="hero-meta"></div>
+          <div class="hero-badges" id="hero-badges"></div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-outline" onclick="markTodayAtt('Present')">✓ Present Today</button>
+        <button class="btn btn-outline" onclick="markTodayAtt('Absent')">✗ Absent Today</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Attendance</div>
+      <div class="kpi-value" id="kpi-att">—</div>
+      <div class="kpi-sub" id="kpi-att-sub"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg Rating</div>
+      <div class="kpi-value" id="kpi-rating">—</div>
+      <div class="kpi-sub" id="kpi-trend"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Streak</div>
+      <div class="kpi-value" id="kpi-streak">—</div>
+      <div class="kpi-sub" id="kpi-streak-type"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Att↔Rating Corr.</div>
+      <div class="kpi-value" id="kpi-corr">—</div>
+      <div class="kpi-sub" id="kpi-corr-sub"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Attendance Over Time</div>
+      <div class="card-sub">Monthly attendance percentage</div>
+      <div class="chart-wrap-lg"><canvas id="chart-monthly-att"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Rating Trend & Moving Average</div>
+      <div class="card-sub">Performance over time with smoothing</div>
+      <div class="chart-wrap-lg"><canvas id="chart-rating-trend"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Prediction + Insights + Streak -->
+  <div class="grid-3">
+    <div class="card predict-card">
+      <div class="card-title" style="color:rgba(255,255,255,.7)">🔮 Next Rating Prediction</div>
+      <div class="card-sub" style="color:rgba(255,255,255,.4)">Linear regression forecast</div>
+      <div class="predict-value" id="pred-value">—</div>
+      <div class="predict-stars" id="pred-stars"></div>
+      <div class="predict-label" id="pred-label">Add more logs to enable prediction</div>
+    </div>
+    <div class="card" style="grid-column:span 2">
+      <div class="card-title">📊 AI Insights</div>
+      <div class="card-sub">Data-driven observations for this student</div>
+      <div class="insight-row" id="insights-list">
+        <div class="empty-state"><div class="emoji">📈</div><p>Loading insights...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Timeline + Attendance Calendar -->
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div><div class="card-title">Performance Log</div><div class="card-sub" style="margin:0">Daily notes & ratings</div></div>
+        ${IS_TEACHER ? '<button class="btn btn-primary btn-sm" onclick="openPerfModal()">+ Add Log</button>' : ''}
+      </div>
+      <div class="timeline" id="perf-timeline">
+        <div class="empty-state"><div class="emoji">📝</div><p>No performance logs yet</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div><div class="card-title">Attendance Calendar</div><div class="card-sub" style="margin:0">Daily presence/absence</div></div>
+      </div>
+      <div id="att-calendar"></div>
+    </div>
+  </div>
+
+  <!-- Fee Status -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div><div class="card-title">Fee Records</div><div class="card-sub" style="margin:0">Payment history & status</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openFeeModal()">+ Record Fee</button>
+    </div>
+    <div id="fee-list">
+      <div class="empty-state"><div class="emoji">💰</div><p>No fee records</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-perf">
+  <div class="modal">
+    <h2>Log Performance</h2>
+    <div class="form-group"><label>Date</label><input type="date" id="ap-date"></div>
+    <div class="form-group"><label>Rating (1–5)</label>
+      <select id="ap-rating">
+        <option value="5">⭐⭐⭐⭐⭐ Excellent (5)</option>
+        <option value="4">⭐⭐⭐⭐ Good (4)</option>
+        <option value="3" selected>⭐⭐⭐ Average (3)</option>
+        <option value="2">⭐⭐ Below Average (2)</option>
+        <option value="1">⭐ Poor (1)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Comment / Note</label><textarea id="ap-comment" placeholder="Notes on today's performance..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('perf')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePerf()">Save Log</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fee">
+  <div class="modal">
+    <h2>Record Fee</h2>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="af-amount" placeholder="1500"></div>
+    <div class="form-group"><label>Payment Date</label><input type="date" id="af-date"></div>
+    <div class="form-group"><label>Due Date (optional)</label><input type="date" id="af-due"></div>
+    <div class="form-group"><label>Status</label>
+      <select id="af-status"><option value="Paid">✅ Paid</option><option value="Pending">⏳ Pending</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('fee')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFee()">Record Fee</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STUDENT_ID = {{ student_id }};
+let IS_TEACHER = false;
+let attChartInst = null, ratingChartInst = null;
+let analyticsData = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('ap-date').value = today;
+  document.getElementById('af-date').value = today;
+
+  // Check session role and adapt UI
+  const me = await fetch('/api/auth/me').then(r => r.json());
+  if (!me.logged_in) { window.location.href = '/login'; return; }
+
+  IS_TEACHER = me.role === 'teacher';
+  if (!IS_TEACHER) {
+    // Student/parent: hide write buttons, show read-only banner
+    document.getElementById('teacher-actions').style.display = 'none';
+    document.getElementById('readonly-banner').style.display = 'block';
+    document.getElementById('back-link').style.display = 'none';
+    // Hide attendance quick-mark buttons from hero
+    document.querySelectorAll('.hero-actions button').forEach(b => b.style.display = 'none');
+  }
+  loadAll();
+});
+
+async function loadAll() {
+  const [student, analytics, perf, att, fees] = await Promise.all([
+    fetchJSON(`/api/students/${STUDENT_ID}`),
+    fetchJSON(`/api/analytics/${STUDENT_ID}`),
+    fetchJSON(`/api/performance/${STUDENT_ID}`),
+    fetchJSON(`/api/attendance/${STUDENT_ID}`),
+    fetchJSON(`/api/fees/${STUDENT_ID}`),
+  ]);
+  analyticsData = analytics;
+  renderHero(student, analytics);
+  renderKPIs(analytics);
+  renderCharts(analytics, att, perf);
+  renderInsights(analytics, student);
+  renderTimeline(perf);
+  renderCalendar(att);
+  renderFees(fees);
+}
+
+function renderHero(s, a) {
+  const initials = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('hero-avatar').textContent = initials;
+  document.getElementById('hero-name').textContent = s.name;
+  document.getElementById('hero-meta').textContent = `${s.grade} · Enrolled ${s.enrollment_date} · ${s.contact || 'No contact'}`;
+  document.title = `${s.name} — EduTrack`;
+
+  const badges = [];
+  if (a.at_risk) badges.push(`<span class="hero-badge risk">⚠️ At Risk</span>`);
+  else badges.push(`<span class="hero-badge success">✅ On Track</span>`);
+  if (a.trend === 'improving') badges.push(`<span class="hero-badge success">↑ Improving</span>`);
+  if (a.trend === 'declining') badges.push(`<span class="hero-badge risk">↓ Declining</span>`);
+  if (a.streak > 3) badges.push(`<span class="hero-badge">${a.streak_type === 'Present' ? '🔥' : '❄️'} ${a.streak}-day streak</span>`);
+  document.getElementById('hero-badges').innerHTML = badges.join('');
+}
+
+function renderKPIs(a) {
+  const attEl = document.getElementById('kpi-att');
+  attEl.textContent = `${a.attendance_pct}%`;
+  attEl.style.color = a.attendance_pct < 60 ? 'var(--danger)' : a.attendance_pct >= 80 ? 'var(--success)' : 'var(--warn)';
+  document.getElementById('kpi-att-sub').textContent = a.attendance_pct < 60 ? '⚠️ Below 60% threshold' : a.attendance_pct >= 80 ? '✅ Good standing' : 'Fair — needs improvement';
+
+  const rEl = document.getElementById('kpi-rating');
+  rEl.textContent = a.avg_rating || '—';
+  rEl.style.color = a.avg_rating >= 4 ? 'var(--success)' : a.avg_rating >= 3 ? 'var(--warn)' : 'var(--danger)';
+  const trendMap = { improving: '↑ Improving', declining: '↓ Declining', neutral: '→ Stable' };
+  document.getElementById('kpi-trend').textContent = a.avg_rating ? trendMap[a.trend] : 'No data yet';
+
+  document.getElementById('kpi-streak').textContent = a.streak || '0';
+  document.getElementById('kpi-streak-type').textContent = a.streak_type === 'Present' ? '🔥 Consecutive present' : a.streak_type === 'Absent' ? '❄️ Consecutive absent' : 'No streak data';
+
+  const corrEl = document.getElementById('kpi-corr');
+  corrEl.textContent = a.correlation !== null ? a.correlation : '—';
+  if (a.correlation !== null) {
+    const c = a.correlation;
+    corrEl.style.color = c > 0.5 ? 'var(--success)' : c > 0 ? 'var(--warn)' : 'var(--danger)';
+    document.getElementById('kpi-corr-sub').textContent = c > 0.5 ? 'Strong positive link' : c > 0.2 ? 'Moderate link' : c > -0.2 ? 'Weak link' : 'Negative correlation';
+  } else {
+    document.getElementById('kpi-corr-sub').textContent = 'Need more paired data';
+  }
+}
+
+function renderCharts(a, att, perf) {
+  // Monthly attendance bar chart
+  const monthLabels = Object.keys(a.monthly_attendance);
+  const monthVals = Object.values(a.monthly_attendance);
+  if (attChartInst) attChartInst.destroy();
+  attChartInst = new Chart(document.getElementById('chart-monthly-att').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label: 'Attendance %',
+        data: monthVals,
+        backgroundColor: monthVals.map(v => v < 60 ? 'rgba(232,87,42,0.7)' : v >= 80 ? 'rgba(46,184,114,0.7)' : 'rgba(232,165,42,0.7)'),
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v+'%' } } }
+    }
+  });
+
+  // Rating trend with moving average
+  if (ratingChartInst) ratingChartInst.destroy();
+  const maData = a.rating_ma || [];
+  const rawPerf = [...perf].reverse();
+  if (maData.length > 0) {
+    ratingChartInst = new Chart(document.getElementById('chart-rating-trend').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: maData.map(d => d.date.slice(5)),
+        datasets: [
+          {
+            label: 'Raw Rating',
+            data: rawPerf.map(p => p.rating),
+            borderColor: 'rgba(232,87,42,0.4)',
+            backgroundColor: 'transparent',
+            pointRadius: 5,
+            pointBackgroundColor: 'var(--accent)',
+            borderDash: [4,4],
+            tension: 0,
+          },
+          {
+            label: 'Moving Avg',
+            data: maData.map(d => d.ma),
+            borderColor: '#2a7be8',
+            backgroundColor: 'rgba(42,123,232,0.06)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: 'top' } },
+        scales: { y: { min: 0, max: 5 } }
+      }
+    });
+  }
+
+  // Prediction
+  if (a.predicted_rating) {
+    const stars = Math.round(a.predicted_rating);
+    document.getElementById('pred-value').textContent = a.predicted_rating.toFixed(2);
+    document.getElementById('pred-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(5-stars);
+    document.getElementById('pred-label').textContent = `Predicted next session rating`;
+  }
+}
+
+function renderInsights(a, s) {
+  const list = [];
+
+  if (a.attendance_pct < 60)
+    list.push({type:'danger', icon:'🚨', title:'Critical Attendance', text:`${s.name} has only ${a.attendance_pct}% attendance — below the 60% minimum threshold. Immediate follow-up recommended.`});
+  else if (a.attendance_pct < 75)
+    list.push({type:'warn', icon:'⚠️', title:'Low Attendance', text:`Attendance at ${a.attendance_pct}%. While not critical, consistent improvement is needed.`});
+  else
+    list.push({type:'success', icon:'✅', title:'Good Attendance', text:`${a.attendance_pct}% attendance — well within acceptable range.`});
+
+  if (a.trend === 'improving')
+    list.push({type:'success', icon:'📈', title:'Performance Improving', text:`Linear regression on recent logs shows a positive slope — ${s.name} is consistently improving!`});
+  else if (a.trend === 'declining')
+    list.push({type:'danger', icon:'📉', title:'Performance Declining', text:`Trend analysis shows a negative slope in recent ratings. Intervention may be needed.`});
+
+  if (a.correlation !== null) {
+    if (a.correlation > 0.5)
+      list.push({type:'info', icon:'🔗', title:'Strong Attendance-Performance Link', text:`Pearson r = ${a.correlation}. High attendance strongly correlates with better ratings for this student.`});
+    else if (a.correlation < 0)
+      list.push({type:'warn', icon:'🔗', title:'Unusual Correlation', text:`Negative correlation (r = ${a.correlation}) between attendance and rating — worth investigating.`});
+  }
+
+  if (a.streak >= 5 && a.streak_type === 'Present')
+    list.push({type:'success', icon:'🔥', title:`${a.streak}-Day Attendance Streak!`, text:`Excellent consistency! ${s.name} has been present for ${a.streak} consecutive sessions.`});
+  else if (a.streak >= 3 && a.streak_type === 'Absent')
+    list.push({type:'danger', icon:'❄️', title:`${a.streak}-Day Absence Streak`, text:`${s.name} has been absent for ${a.streak} consecutive sessions. Follow up immediately!`});
+
+  if (a.predicted_rating)
+    list.push({type:'info', icon:'🔮', title:'Next Session Prediction', text:`Based on the performance trend, the model predicts a rating of ${a.predicted_rating}/5 next session.`});
+
+  document.getElementById('insights-list').innerHTML = list.map(i =>
+    `<div class="insight ${i.type}"><div class="insight-icon">${i.icon}</div><div class="insight-text"><strong>${i.title}</strong>${i.text}</div></div>`
+  ).join('') || `<div class="empty-state"><div class="emoji">📊</div><p>Add attendance & performance data to see insights</p></div>`;
+}
+
+function renderTimeline(perf) {
+  if (!perf.length) return;
+  document.getElementById('perf-timeline').innerHTML = perf.slice(0, 15).map(p =>
+    `<div class="tl-item">
+      <div class="tl-dot r${p.rating}">${p.rating}</div>
+      <div class="tl-body">
+        <div class="tl-date">${p.date}</div>
+        <div class="tl-comment">${p.comment || '<em style="color:var(--muted)">No comment</em>'}</div>
+        ${IS_TEACHER ? `<button class="tl-del" onclick="deletePerfLog(${p.id})">× delete</button>` : ""}
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderCalendar(att) {
+  if (!att.length) {
+    document.getElementById('att-calendar').innerHTML = `<div class="empty-state"><div class="emoji">📅</div><p>No attendance recorded</p></div>`;
+    return;
+  }
+  const byMonth = {};
+  [...att].reverse().forEach(a => {
+    const [y, m, d] = a.date.split('-');
+    const key = `${y}-${m}`;
+    if (!byMonth[key]) byMonth[key] = [];
+    byMonth[key].push({ day: parseInt(d), status: a.status });
+  });
+  document.getElementById('att-calendar').innerHTML = Object.entries(byMonth).slice(-4).map(([month, days]) =>
+    `<div class="att-month">
+      <div class="att-month-title">${new Date(month+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</div>
+      <div class="att-dots">${days.map(d =>
+        `<div class="att-dot ${d.status.toLowerCase()}" title="${month}-${String(d.day).padStart(2,'0')} - ${d.status}">${d.day}</div>`
+      ).join('')}</div>
+    </div>`
+  ).join('');
+}
+
+function renderFees(fees) {
+  if (!fees.length) return;
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fee-list').innerHTML = fees.map(f => {
+    const isOverdue = f.status === 'Pending' && f.due_date && f.due_date < today;
+    const cls = isOverdue ? 'fee-overdue' : f.status === 'Paid' ? 'fee-paid' : 'fee-pending';
+    const label = isOverdue ? '🔴 Overdue' : f.status === 'Paid' ? '✅ Paid' : '⏳ Pending';
+    return `<div class="fee-row">
+      <div>
+        <div class="fee-amount">₹${f.amount.toLocaleString('en-IN')}</div>
+        <div class="fee-date">Recorded: ${f.date}${f.due_date ? ' · Due: '+f.due_date : ''}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="fee-status ${cls}">${label}</span>
+        ${IS_TEACHER && f.status === 'Pending' ? `<button class="btn btn-sm btn-secondary" onclick="markFeePaid(${f.id})">Mark Paid</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function markTodayAtt(status) {
+  const today = new Date().toISOString().split('T')[0];
+  await postJSON('/api/attendance', { student_id: STUDENT_ID, date: today, status });
+  showToast(`Marked ${status}`);
+  loadAll();
+}
+
+async function savePerf() {
+  await postJSON('/api/performance', {
+    student_id: STUDENT_ID,
+    date: document.getElementById('ap-date').value,
+    rating: parseInt(document.getElementById('ap-rating').value),
+    comment: document.getElementById('ap-comment').value,
+  });
+  closeModal('perf');
+  showToast('Performance logged!');
+  document.getElementById('ap-comment').value = '';
+  loadAll();
+}
+
+async function deletePerfLog(pid) {
+  if (!confirm('Delete this log?')) return;
+  await fetch(`/api/performance/${pid}`, { method: 'DELETE' });
+  showToast('Log deleted');
+  loadAll();
+}
+
+async function saveFee() {
+  await postJSON('/api/fees', {
+    student_id: STUDENT_ID,
+    amount: parseFloat(document.getElementById('af-amount').value),
+    date: document.getElementById('af-date').value,
+    due_date: document.getElementById('af-due').value,
+    status: document.getElementById('af-status').value,
+  });
+  closeModal('fee');
+  showToast('Fee recorded!');
+  loadAll();
+}
+
+async function markFeePaid(fid) {
+  await fetch(`/api/fees/${fid}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ status: 'Paid' }) });
+  showToast('Fee marked as paid!');
+  loadAll();
+}
+
+function openPerfModal() { openModal('perf'); }
+function openFeeModal() { openModal('fee'); }
+function exportStudent() { window.location = `/api/export/student/${STUDENT_ID}/csv`; }
+
+async function fetchJSON(url) { const r = await fetch(url); return r.json(); }
+async function postJSON(url, data) { return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) }); }
+function openModal(n) { document.getElementById(`modal-${n}`).classList.add('open'); }
+function closeModal(n) { document.getElementById(`modal-${n}`).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/login';
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
