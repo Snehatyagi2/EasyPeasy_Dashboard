@@ -2,6 +2,7 @@ services:
   - type: web
     name: edutrack
     env: python
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn wsgi:app
     healthCheckPath: /healthz
@@ -25,5 +26,6 @@ services:
 
 databases:
   - name: edutrack-db
+    plan: free
     databaseName: edutrack
     user: edutrack
