@@ -1,8 +1,11 @@
 # EduTrack
 
-
-
 EduTrack is a Flask-based student attendance, performance, fee, and analytics dashboard with teacher and student/parent access.
+
+**Live App:** https://edutrack-p23q.onrender.com
+
+- **Android (Chrome):** Open the live link -> `⋮` -> **Install app** (or package as an `.apk` with [PWABuilder](https://www.pwabuilder.com)).
+- **iOS (Safari):** Open the live link -> **Share** -> **Add to Home Screen**.
 
 ## Local Setup
 
