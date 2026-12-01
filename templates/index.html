@@ -598,17 +598,30 @@ async function saveAllAttendance() {
 // ─── Student CRUD ──────────────────────────────────────
 async function addStudent() {
   const name = document.getElementById('ns-name').value.trim();
-  if (!name) { showToast('Name required', 'error'); return; }
-  await postJSON('/api/students', {
+  const grade = document.getElementById('ns-grade').value.trim();
+  const contact = document.getElementById('ns-contact').value.trim();
+  const enrollment_date = document.getElementById('ns-date').value;
+  if (!name) { showToast('Name is required', 'error'); return; }
+  if (!grade) { showToast('Class / Grade is required', 'error'); return; }
+  const res = await postJSON('/api/students', {
     name,
-    grade: document.getElementById('ns-grade').value,
-    contact: document.getElementById('ns-contact').value,
-    enrollment_date: document.getElementById('ns-date').value,
+    grade,
+    contact,
+    enrollment_date,
   });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    showToast(body.error || 'Failed to add student', 'error');
+    return;
+  }
+  document.getElementById('ns-name').value = '';
+  document.getElementById('ns-grade').value = '';
+  document.getElementById('ns-contact').value = '';
+  document.getElementById('search-input').value = '';
+  document.getElementById('grade-filter').value = '';
   closeModal('add-student');
-  showToast('Student added!');
-  loadStudents();
-  loadDashboard();
+  showToast(`Student added! Code: ${body.access_code || ''}`);
+  await Promise.all([loadStudents(), loadDashboard(), loadAttendanceTable()]);
 }
 
 async function editStudent(sid) {
