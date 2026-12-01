@@ -531,6 +531,17 @@ def login_page():
 def privacy_page():
     return render_template("privacy.html")
 
+@app.route("/manifest.json")
+def pwa_manifest():
+    return send_file("static/manifest.json", mimetype="application/manifest+json")
+
+@app.route("/sw.js")
+def pwa_service_worker():
+    resp = send_file("static/sw.js", mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
 @app.route("/api/auth/login", methods=["POST"])
 def do_login():
     d = json_body()
